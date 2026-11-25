@@ -52,7 +52,8 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             {TreeCommand treeCommand(filesInformation); 
             fs::path currentPath = filesInformation. getCurrentPath();
             fs::path currentFilePath = currentPath / arguments[0];
-            std::string tab = "├─";
+            std::string tab = "│";
+            std::cout << currentFilePath.filename().string() << "\n";
             treeCommand.showTree(currentFilePath, tab);}}
     };
 
