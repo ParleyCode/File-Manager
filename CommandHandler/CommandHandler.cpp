@@ -3,6 +3,7 @@
 #include "../ConsoleUI/ConsoleUI.h"
 #include "../FileManager/FileManager.h"
 #include "../Commands/Commands.h"
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <unordered_map>
@@ -46,7 +47,13 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
         //Head Command
         
         {"head", [this](std::vector<std::string>& arguments){HeadCommand headCommand(filesInformation); headCommand.headCommand(arguments);}},
-        {"tail", [this](std::vector<std::string>& arguments){TailCommand tailCommand(filesInformation); tailCommand.tailCommand(arguments);}}
+        {"tail", [this](std::vector<std::string>& arguments){TailCommand tailCommand(filesInformation); tailCommand.tailCommand(arguments);}},
+        {"tree", [this](std::vector<std::string>& arguments)
+            {TreeCommand treeCommand(filesInformation); 
+            fs::path currentPath = filesInformation. getCurrentPath();
+            fs::path currentFilePath = currentPath / arguments[0];
+            std::string tab = "├─";
+            treeCommand.showTree(currentFilePath, tab);}}
     };
 
     if (allCommands.find(command) != allCommands.end()) {

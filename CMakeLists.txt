@@ -31,5 +31,7 @@ add_executable(FileManager
     Commands/HeadCommand/HeadCommand.cpp
     Commands/TailCommand/TailCommand.h
     Commands/TailCommand/TailCommand.cpp
+    Commands/TreeCommand/TreeCommand.h
+    Commands/TreeCommand/TreeCommand.cpp
     FilesInformation.h
 )
