@@ -21,25 +21,49 @@ void TreeCommand::showTree(fs::path path, std::string tabs){
     for(size_t i = 0; i < files.size(); ++i){
         if(fs::is_directory(files[i])){
             ++recursionAmount;
-            std::cout << tabs << "─" << (path / files[i]).filename().string() << "\n";
-            if(recursionAmount > 1){
-                showTree(path / files[i], tabs + std::string(" │ "));
+            if(i + 1 == files.size() && recursionAmount > 1){
+                std::cout << tabs << "  └──" << (path / files[i]).filename().string() << "\n";
+                if(recursionAmount > 1){
+                    showTree(path / files[i], tabs + std::string("   "));
+                    tabs = tabs.erase(tabs.size() - 3);
+                    tabs = tabs + std::string("   ");
+                }
+                else{
+                    showTree(path / files[i], tabs + std::string("   "));
+                    tabs = tabs.erase(tabs.size() - 3);
+                    tabs = tabs + std::string("   ");
+                }
+            }
+            else if(recursionAmount == 1){
+                std::cout << "├──" << (path / files[i]).filename().string() << "\n";
+                if(recursionAmount > 1){
+                    showTree(path / files[i], tabs + std::string("  │"));
+                }
+                else{
+                    showTree(path / files[i], tabs + std::string("   "));
+                }
             }
             else{
-                showTree(path / files[i], tabs + std::string("   "));
+                std::cout << tabs << "  ├──" << (path / files[i]).filename().string() << "\n";
+                if(recursionAmount > 1){
+                    showTree(path / files[i], tabs + std::string("  │"));
+                }
+                else{
+                    showTree(path / files[i], tabs + std::string("   "));
+                }
             }
             --recursionAmount;
             continue;
         }
         if(recursionAmount == 0){
-            std::cout << tabs << "─" << files[i].path().filename().string() << "\n";
+            std::cout << "├──" << files[i].path().filename().string() << "\n";
             continue;
         }
         if(i + 1 == files.size()){
-            std::cout << tabs << "└─" << files[i].path().filename().string() << "\n";
+            std::cout << tabs << "  └──" << files[i].path().filename().string() << "\n";
         }
         else{
-            std::cout << tabs << "├─" << files[i].path().filename().string() << "\n";
+            std::cout << tabs << "  ├──" << files[i].path().filename().string() << "\n";
         }
     }
 }
