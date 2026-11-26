@@ -52,9 +52,12 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             {TreeCommand treeCommand(filesInformation); 
             fs::path currentPath = filesInformation. getCurrentPath();
             fs::path currentFilePath = currentPath / arguments[0];
+            int directoryAmount = 0;
+            int filesAmount = 0;
             std::string tab = "│";
             std::cout << currentFilePath.filename().string() << "\n";
-            treeCommand.showTree(currentFilePath, tab);}}
+            treeCommand.showTree(currentFilePath, tab, directoryAmount, filesAmount);
+            std::cout << "\nDirectories amount: " << directoryAmount << " files amount: " << filesAmount << "\n";}}
     };
 
     if (allCommands.find(command) != allCommands.end()) {

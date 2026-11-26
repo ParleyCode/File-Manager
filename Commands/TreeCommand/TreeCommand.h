@@ -9,6 +9,6 @@ private:
     FilesInformation& filesInformation;
 public:
 
-    void showTree(fs::path path, std::string tab);
+    void showTree(fs::path path, std::string tab, int& directories, int& notDirectories);
     TreeCommand(FilesInformation& fi);
 };
