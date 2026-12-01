@@ -7,7 +7,7 @@ private:
     FilesInformation& filesInformation;
 public:
     void findInDirectory(fs::path filePath, std::string findableFile, fs::path& finalPath);
-    void getFindableName();
+    void showDirectoryStorage(fs::path pathToDirectory);
 
     FindCommand(FilesInformation& fi);
 };

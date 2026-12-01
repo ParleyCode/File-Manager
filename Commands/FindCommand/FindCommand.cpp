@@ -20,4 +20,14 @@ void FindCommand::findInDirectory(fs::path filePath, std::string findableFile, f
     }
 }
 
+void FindCommand::showDirectoryStorage(fs::path pathToDirectory){
+    for(const auto& entry : fs::directory_iterator(pathToDirectory)){
+        if(fs::is_directory(entry)){
+            std::cout << entry.path().string() << "/\n";
+        }
+        else{
+        std::cout << entry.path().string() << "\n";
+        }
+    }
+}
 FindCommand::FindCommand(FilesInformation& fi): filesInformation(fi){}

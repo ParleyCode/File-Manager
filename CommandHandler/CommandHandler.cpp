@@ -69,6 +69,10 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             if(finalPath.empty()){
             std::cout << "No such file or directory " << findableFile << "\n";
             }
+            else if(fs::is_directory(finalPath)){
+                std::cout << finalPath.string() << "\n";
+                findCommand.showDirectoryStorage(finalPath);
+            }
             else{
             std::cout << finalPath.string() << "\n";    
             }
