@@ -45,9 +45,10 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
         //Word Count Command
         {"wc", [this](std::vector<std::string>& arguments){WordCount wordCount(filesInformation); wordCount.outputResult(arguments);}},
         //Head Command
-        
         {"head", [this](std::vector<std::string>& arguments){HeadCommand headCommand(filesInformation); headCommand.headCommand(arguments);}},
+        //Tail Command
         {"tail", [this](std::vector<std::string>& arguments){TailCommand tailCommand(filesInformation); tailCommand.tailCommand(arguments);}},
+        //Tree Command
         {"tree", [this](std::vector<std::string>& arguments)
             {TreeCommand treeCommand(filesInformation); 
             fs::path currentPath = filesInformation. getCurrentPath();
@@ -57,7 +58,21 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             std::string tab = "│";
             std::cout << currentFilePath.filename().string() << "\n";
             treeCommand.showTree(currentFilePath, tab, directoryAmount, filesAmount);
-            std::cout << "\nDirectories amount: " << directoryAmount << " files amount: " << filesAmount << "\n";}}
+            std::cout << "\nDirectories amount: " << directoryAmount << " files amount: " << filesAmount << "\n";}},
+        //Find Command
+        {"find", [this](std::vector<std::string>& arguments){
+            FindCommand findCommand(filesInformation);
+            static fs::path initialPath = "/home/nikita";
+            std::string findableFile = arguments[0];
+            fs::path finalPath;
+            findCommand.findInDirectory(initialPath, findableFile,finalPath);
+            if(finalPath.empty()){
+            std::cout << "No such file or directory " << findableFile << "\n";
+            }
+            else{
+            std::cout << finalPath.string() << "\n";    
+            }
+        }}
     };
 
     if (allCommands.find(command) != allCommands.end()) {

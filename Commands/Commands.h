@@ -7,3 +7,4 @@
 #include "HeadCommand/HeadCommand.h"
 #include "TailCommand/TailCommand.h"
 #include "TreeCommand/TreeCommand.h"
+#include "FindCommand/FindCommand.h"
