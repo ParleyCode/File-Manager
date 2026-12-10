@@ -76,6 +76,17 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             else{
             std::cout << finalPath.string() << "\n";    
             }
+        }},
+        {"du", [this](std::vector<std::string>& arguments){
+            DiskUsage diskUsage(filesInformation);
+            fs::path currentPath = filesInformation.getCurrentPath();
+            fs::path filePath = currentPath / arguments[0];
+            if(!fs::exists(filePath)){
+                std::cout << "du: failed to show disk usage: unknown path for : " << filePath.string() << "\n";
+                return;
+            }
+            int globalFolderSize = 0;
+            diskUsage.recursiveCheck(filePath, globalFolderSize, 0);
         }}
     };
 

@@ -8,3 +8,4 @@
 #include "TailCommand/TailCommand.h"
 #include "TreeCommand/TreeCommand.h"
 #include "FindCommand/FindCommand.h"
+#include "DiskUsageCommand/DiskUsageCommand.h"

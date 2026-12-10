@@ -35,5 +35,7 @@ add_executable(FileManager
     Commands/TreeCommand/TreeCommand.cpp
     Commands/FindCommand/FindCommand.cpp
     Commands/FindCommand/FindCommand.h
+    Commands/DiskUsageCommand/DiskUsageCommand.cpp
+    Commands/DiskUsageCommand/DiskUsageCommand.h
     FilesInformation.h
 )
