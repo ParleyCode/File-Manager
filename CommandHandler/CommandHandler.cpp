@@ -87,7 +87,8 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             }
             int globalFolderSize = 0;
             diskUsage.recursiveCheck(filePath, globalFolderSize, 0);
-        }}
+        }},
+        {"grep", [this](std::vector<std::string>& arguments){GrepCommand grepCommand(filesInformation); grepCommand.chooseCommand(arguments);}}
     };
 
     if (allCommands.find(command) != allCommands.end()) {

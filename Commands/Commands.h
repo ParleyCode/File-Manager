@@ -9,3 +9,4 @@
 #include "TreeCommand/TreeCommand.h"
 #include "FindCommand/FindCommand.h"
 #include "DiskUsageCommand/DiskUsageCommand.h"
+#include "GrepCommand/GrepCommand.h"
