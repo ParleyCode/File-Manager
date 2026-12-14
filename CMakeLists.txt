@@ -39,5 +39,7 @@ add_executable(FileManager
     Commands/DiskUsageCommand/DiskUsageCommand.h
     Commands/GrepCommand/GrepCommand.cpp
     Commands/GrepCommand/GrepCommand.h
+    Commands/DiskFreeCommand/DiskFreeCommand.cpp
+    Commands/DiskFreeCommand/DiskFreeCommand.h
     FilesInformation.h
 )

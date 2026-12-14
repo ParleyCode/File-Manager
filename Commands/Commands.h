@@ -10,3 +10,4 @@
 #include "FindCommand/FindCommand.h"
 #include "DiskUsageCommand/DiskUsageCommand.h"
 #include "GrepCommand/GrepCommand.h"
+#include "DiskFreeCommand/DiskFreeCommand.h"
