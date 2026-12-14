@@ -1,6 +1,15 @@
 #pragma once
 
 #include "../../FilesInformation.h"
+#include <cstddef>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <cctype>
+#include <variant>
 #include <vector>
 
 struct GrepOptions;
