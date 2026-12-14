@@ -1,14 +1,14 @@
 #include "GrepCommand.h"
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
+#include <iostream>
 #include <string>
 #include <unordered_map>
+#include <variant>
 
 void GrepCommand::chooseCommand(std::vector<std::string> &arguments){
-    bool showMatchedStringsAmount = false;
-    bool invertedSearch = false;
-    bool showStingNumber = false;
-    bool ignoreRegistre = false;
+
     std::unordered_map<char, bool> flags{
     //Show amount of matched lines
     {'c', false},
@@ -18,9 +18,9 @@ void GrepCommand::chooseCommand(std::vector<std::string> &arguments){
     {'v', false},
     //Show number of the line
     {'n', false}};
-    fs::path currentPath = filesinformation.getCurrentPath();
     std::string fileName;
     std::string searchSubString;
+    //Including flags choosing path and findable substring
     for(int i = 0; i < arguments.size(); ++i){
         if(arguments[i][0] != '-'){
             if(searchSubString.empty()){
@@ -54,6 +54,31 @@ void GrepCommand::chooseCommand(std::vector<std::string> &arguments){
             }
         }
     }
+    if(flags['v']){
+        invertedSearch(fileName, searchSubString);
+    }
+    if(flags['c']){
+        showMatchedLines(fileName, searchSubString);
+    }
 }
+
+void GrepCommand::invertedSearch(std::string &fileName, std::string &searchSubString){
+    std::string line;
+    std::fstream fs(currentPath / fileName);
+    while(std::getline(fs, line)){
+        if(line.find(searchSubString) != std::string::npos){ continue;}
+        else{std::cout << line << "\n";}
+    }
+}
+
+void GrepCommand::searchCommand(std::string &fileName, std::string &searchSubString){
+
+}
+
+void GrepCommand::showMatchedLines(std::string &fileName, std::string &searchSubString){
+    
+}
+
+
 
 GrepCommand::GrepCommand(FilesInformation& fi) : filesinformation(fi){}
