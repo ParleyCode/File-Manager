@@ -1,14 +1,16 @@
 #include "GrepCommand.h"
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
 #include <unordered_map>
+#include <cctype>
 #include <variant>
 
 void GrepCommand::chooseCommand(std::vector<std::string> &arguments){
-
+    GrepOptions options;
     std::unordered_map<char, bool> flags{
     //Show amount of matched lines
     {'c', false},
@@ -54,31 +56,76 @@ void GrepCommand::chooseCommand(std::vector<std::string> &arguments){
             }
         }
     }
-    if(flags['v']){
-        invertedSearch(fileName, searchSubString);
+    if(flags['i']){
+        options.ignoreRegistre = true;
+    }
+    if(flags['n']){
+        options.showLineNumber = true;
     }
     if(flags['c']){
-        showMatchedLines(fileName, searchSubString);
+        options.showMatchedLinesAmount = true;
     }
+    if(flags['v']){
+        invertedSearch(fileName, searchSubString, options);
+    }
+    else{
+        searchCommand(fileName, searchSubString, options);
+    }
+
 }
 
-void GrepCommand::invertedSearch(std::string &fileName, std::string &searchSubString){
+void GrepCommand::invertedSearch(std::string &fileName, std::string &searchSubString, GrepOptions& options){
     std::string line;
+    std::string subStringCopy = searchSubString;
+    std::string lineCopy;
+    int lineNumber = 0;
+    int matchedLines = 0;
     std::fstream fs(currentPath / fileName);
+
+    if(options.ignoreRegistre == true) for(size_t i = 0; i < subStringCopy.size(); ++i){subStringCopy[i] = std::tolower(subStringCopy[i]);}
     while(std::getline(fs, line)){
-        if(line.find(searchSubString) != std::string::npos){ continue;}
-        else{std::cout << line << "\n";}
+        if(line.empty()) continue;
+        lineNumber++;
+        lineCopy = line;
+        for(size_t i = 0; i < subStringCopy.size(); ++i) subStringCopy[i] = std::tolower(subStringCopy[i]);
+        for(size_t i = 0; i < lineCopy.size(); ++i) lineCopy[i] = std::tolower(lineCopy[i]);
+        if(options.ignoreRegistre == true && lineCopy.find(subStringCopy) != std::string::npos) continue;
+        else if(options.ignoreRegistre == false && line.find(searchSubString) != std::string::npos) continue;
+        else{
+            if(line.find(searchSubString) == std::string::npos){
+            if(options.showLineNumber == true){std::cout<<lineNumber<<"  "<<line<<"\n";matchedLines++;} 
+            else{std::cout << line << "\n";matchedLines++;}}
+        }
     }
-}
-
-void GrepCommand::searchCommand(std::string &fileName, std::string &searchSubString){
+    if(options.showMatchedLinesAmount == true) std::cout << "Amount of matched lines: " << matchedLines << "\n";
 
 }
 
-void GrepCommand::showMatchedLines(std::string &fileName, std::string &searchSubString){
-    
-}
+void GrepCommand::searchCommand(std::string &fileName, std::string &searchSubString, GrepOptions& options){
+    std::string line;
+    std::string subStringCopy = searchSubString;
+    std::string lineCopy;
+    int lineNumber = 0;
+    int matchedLines = 0;
+    std::fstream fs(currentPath / fileName);
 
+    if(options.ignoreRegistre == true) for(size_t i = 0; i < subStringCopy.size(); ++i){subStringCopy[i] = std::tolower(subStringCopy[i]);}
+    while(std::getline(fs, line)){
+        if(line.empty()) continue;
+        lineNumber++;
+        lineCopy = line;
+        for(size_t i = 0; i < subStringCopy.size(); ++i) subStringCopy[i] = std::tolower(subStringCopy[i]);
+        for(size_t i = 0; i < lineCopy.size(); ++i) lineCopy[i] = std::tolower(lineCopy[i]);
+        if(options.ignoreRegistre == true && lineCopy.find(subStringCopy) == std::string::npos) continue;
+        else if(options.ignoreRegistre == false && line.find(searchSubString) == std::string::npos) continue;
+        else{
+            if(line.find(searchSubString) != std::string::npos || lineCopy.find(subStringCopy) != std::string::npos){
+            if(options.showLineNumber == true){ std::cout<<lineNumber<<"  "<<line<<"\n"; ++matchedLines;}
+            else{std::cout << line << "\n"; ++matchedLines;}}
+        }
+    }
+    if(options.showMatchedLinesAmount == true) std::cout << "Amount of matched lines :" <<matchedLines << "\n";
+}
 
 
 GrepCommand::GrepCommand(FilesInformation& fi) : filesinformation(fi){}
