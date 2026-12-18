@@ -3,6 +3,7 @@
 #include "../ConsoleUI/ConsoleUI.h"
 #include "../FileManager/FileManager.h"
 #include "../Commands/Commands.h"
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <unordered_map>
@@ -44,9 +45,52 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
         //Word Count Command
         {"wc", [this](std::vector<std::string>& arguments){WordCount wordCount(filesInformation); wordCount.outputResult(arguments);}},
         //Head Command
-        
         {"head", [this](std::vector<std::string>& arguments){HeadCommand headCommand(filesInformation); headCommand.headCommand(arguments);}},
-        {"tail", [this](std::vector<std::string>& arguments){TailCommand tailCommand(filesInformation); tailCommand.tailCommand(arguments);}}
+        //Tail Command
+        {"tail", [this](std::vector<std::string>& arguments){TailCommand tailCommand(filesInformation); tailCommand.tailCommand(arguments);}},
+        //Tree Command
+        {"tree", [this](std::vector<std::string>& arguments)
+            {TreeCommand treeCommand(filesInformation); 
+            fs::path currentPath = filesInformation. getCurrentPath();
+            fs::path currentFilePath = currentPath / arguments[0];
+            int directoryAmount = 0;
+            int filesAmount = 0;
+            std::string tab = "│";
+            std::cout << currentFilePath.filename().string() << "\n";
+            treeCommand.showTree(currentFilePath, tab, directoryAmount, filesAmount);
+            std::cout << "\nDirectories amount: " << directoryAmount << " files amount: " << filesAmount << "\n";}},
+        //Find Command
+        {"find", [this](std::vector<std::string>& arguments){
+            FindCommand findCommand(filesInformation);
+            static fs::path initialPath = "/home/nikita";
+            std::string findableFile = arguments[0];
+            fs::path finalPath;
+            findCommand.findInDirectory(initialPath, findableFile,finalPath);
+            if(finalPath.empty()){
+            std::cout << "No such file or directory " << findableFile << "\n";
+            }
+            else if(fs::is_directory(finalPath)){
+                std::cout << finalPath.string() << "\n";
+                findCommand.showDirectoryStorage(finalPath);
+            }
+            else{
+            std::cout << finalPath.string() << "\n";    
+            }
+        }},
+        {"du", [this](std::vector<std::string>& arguments){
+            DiskUsage diskUsage(filesInformation);
+            fs::path currentPath = filesInformation.getCurrentPath();
+            fs::path filePath = currentPath / arguments[0];
+            if(!fs::exists(filePath)){
+                std::cout << "du: failed to show disk usage: unknown path for : " << filePath.string() << "\n";
+                return;
+            }
+            int globalFolderSize = 0;
+            diskUsage.recursiveCheck(filePath, globalFolderSize, 0);
+        }},
+        {"grep", [this](std::vector<std::string>& arguments){GrepCommand grepCommand(filesInformation); grepCommand.chooseCommand(arguments);}},
+        {"df", [this](std::vector<std::string>& arguments){DiskFree diskFree(filesInformation); diskFree.chooseCommand(arguments);}},
+        {"chmod", [this](std::vector<std::string>& arguments){ChmodCommand chmodCommand(filesInformation); chmodCommand.chooseMode(arguments);}}
     };
 
     if (allCommands.find(command) != allCommands.end()) {
