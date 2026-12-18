@@ -7,6 +7,10 @@
 #include <string>
 
 void DiskFree::chooseCommand(std::vector<std::string> &arguments){
+    if(arguments.empty() || (arguments.size() == 1 && arguments[0] == "-h")){
+        std::cout << "df: failed to show information: nothing to show about\n";
+        return;
+    }
     bool showSimple = false;
     fs::path elementPath;
     for(const auto& element : arguments){
@@ -25,6 +29,7 @@ void DiskFree::chooseCommand(std::vector<std::string> &arguments){
     }
     if(showSimple) showSimpledInformation(elementPath);
     else showDiskInformation(elementPath);
+    arguments.clear();
 }
 
 void DiskFree::showDiskInformation(fs::path elementPath){

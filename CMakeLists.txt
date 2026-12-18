@@ -41,5 +41,7 @@ add_executable(FileManager
     Commands/GrepCommand/GrepCommand.h
     Commands/DiskFreeCommand/DiskFreeCommand.cpp
     Commands/DiskFreeCommand/DiskFreeCommand.h
+    Commands/ChangeModeCommand/ChangeModeCommand.cpp
+    Commands/ChangeModeCommand/ChangeModeCommand.h
     FilesInformation.h
 )

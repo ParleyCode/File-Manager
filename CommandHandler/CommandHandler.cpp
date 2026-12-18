@@ -89,7 +89,8 @@ void CommandHandler::isCommandValid(std::string command,std::vector<std::string>
             diskUsage.recursiveCheck(filePath, globalFolderSize, 0);
         }},
         {"grep", [this](std::vector<std::string>& arguments){GrepCommand grepCommand(filesInformation); grepCommand.chooseCommand(arguments);}},
-        {"df", [this](std::vector<std::string>& arguments){DiskFree diskFree(filesInformation); diskFree.chooseCommand(arguments);}}
+        {"df", [this](std::vector<std::string>& arguments){DiskFree diskFree(filesInformation); diskFree.chooseCommand(arguments);}},
+        {"chmod", [this](std::vector<std::string>& arguments){ChmodCommand chmodCommand(filesInformation); chmodCommand.chooseMode(arguments);}}
     };
 
     if (allCommands.find(command) != allCommands.end()) {

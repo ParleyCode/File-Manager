@@ -11,3 +11,4 @@
 #include "DiskUsageCommand/DiskUsageCommand.h"
 #include "GrepCommand/GrepCommand.h"
 #include "DiskFreeCommand/DiskFreeCommand.h"
+#include "ChangeModeCommand/ChangeModeCommand.h"
