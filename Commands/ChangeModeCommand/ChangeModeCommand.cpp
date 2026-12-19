@@ -37,6 +37,8 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
                 }
             }
             else{std::cout << "chmod: error to change permissions: unknown format for " << argument << "\n"; return;}
+        symbolPermissionGroup symbolPermGroup;
+        stringParse(filePath, argument, symbolPermGroup);
 }}
 
 void ChmodCommand::integerParse(std::string &stringPerms, fs::path filePath){
@@ -44,14 +46,14 @@ void ChmodCommand::integerParse(std::string &stringPerms, fs::path filePath){
     std::string groupPerms;
     std::string otherPerms;
     for(const auto c : stringPerms){
-        if(ownerPerms.empty()){ownerPerms = c; permissionGroup owner; enterPerms(c, owner); owner.group = 'u'; changePermissions(filePath, owner);}
-        else if(groupPerms.empty()){groupPerms = c; permissionGroup group; enterPerms(c, group); group.group = 'g'; changePermissions(filePath, group);}
-        else if(otherPerms.empty()){otherPerms = c; permissionGroup others; enterPerms(c, others); others.group = 'o'; changePermissions(filePath, others);}
+        if(ownerPerms.empty()){ownerPerms = c; integerPermissionGroup owner; enterPerms(c, owner); owner.group = 'u'; changePermissions(filePath, owner);}
+        else if(groupPerms.empty()){groupPerms = c; integerPermissionGroup group; enterPerms(c, group); group.group = 'g'; changePermissions(filePath, group);}
+        else if(otherPerms.empty()){otherPerms = c; integerPermissionGroup others; enterPerms(c, others); others.group = 'o'; changePermissions(filePath, others);}
     }
 }
 
 
-void ChmodCommand::changePermissions(fs::path filePath, permissionGroup &group){
+void ChmodCommand::changePermissions(fs::path filePath, integerPermissionGroup &group){
     fs::perms currentPerms = fs::status(filePath).permissions();
     if(group.group == 'u'){
         if(group.read){
@@ -88,7 +90,7 @@ void ChmodCommand::changePermissions(fs::path filePath, permissionGroup &group){
     }
     fs::permissions(filePath, currentPerms);
 }
-void ChmodCommand::enterPerms(char perms, permissionGroup &group){
+void ChmodCommand::enterPerms(char perms, integerPermissionGroup &group){
     if(perms == '7'){
         group.execute = true;
         group.read = true;
@@ -115,6 +117,84 @@ void ChmodCommand::enterPerms(char perms, permissionGroup &group){
     else if (perms == '1') {
         group.execute = true;
     }
+}
+
+void ChmodCommand::stringParse(fs::path filePath, std::string &stringPerms, symbolPermissionGroup &permissions){
+    std::string setParameters = "";
+    bool isSetActive = false;
+    for(const auto& element: stringPerms){
+        if(permissions.group == '\0' && std::string("ugo").find(element) != std::string::npos){
+            permissions.group = element;
+        }
+        else if(permissions.group == '\0'){
+            std::cout << "chmod: failed to set permissions: unknown user for " << element << "\n";
+            return;
+        }
+        if(permissions.operation == '\0' && std::string("=-+").find(element) != std::string::npos){
+            permissions.operation = element;
+        }
+        else if(permissions.operation == '\0'){
+            std::cout << "chmod: failed to set permissions: unknown command for " << element << "\n";
+            return;
+        }
+
+
+        if(permissions.operation == '+' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
+            addPermission(filePath, permissions.group, element);
+            continue;;
+        }
+        else if(permissions.operation == '-' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
+            removePermission(filePath, permissions.group, element);
+            continue;
+        }
+        else if(permissions.operation == '=' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
+            isSetActive = true;
+            setParameters += element;
+        }
+    }
+    if(permissions.operation == '='){
+        setPermission(filePath, permissions.group, setParameters);
+    }
+}
+
+void ChmodCommand::addPermission(fs::path filePath, char user, char permissionToChange){
+    fs::perms currentPerms = fs::status(filePath).permissions();
+    if(user == 'u'){
+        if(permissionToChange == 'r') currentPerms |= fs::perms::owner_read;
+        if(permissionToChange == 'w') currentPerms |= fs::perms::owner_write;
+        if(permissionToChange == 'x') currentPerms |= fs::perms::owner_exec;
+    }
+    else if(user == 'g'){
+        if(permissionToChange == 'r') currentPerms |= fs::perms::group_read;
+        if(permissionToChange == 'w') currentPerms |= fs::perms::group_write;
+        if(permissionToChange == 'x') currentPerms |= fs::perms::group_exec;
+    }
+    else if(user == 'o'){
+        if(permissionToChange == 'r') currentPerms |= fs::perms::others_read;
+        if(permissionToChange == 'w') currentPerms |= fs::perms::others_write;
+        if(permissionToChange == 'x') currentPerms |= fs::perms::others_exec;
+    }
+    fs::permissions(filePath, currentPerms);
+}
+
+void ChmodCommand::removePermission(fs::path filePath, char user, char permissionToChange){
+    fs::perms currentPerms = fs::status(filePath).permissions();
+    if(user == 'u'){
+        if(permissionToChange == 'r') currentPerms &= ~fs::perms::owner_read;
+        if(permissionToChange == 'w') currentPerms &= ~fs::perms::owner_write;
+        if(permissionToChange == 'x') currentPerms &= ~fs::perms::owner_exec;
+    }
+    else if(user == 'g'){
+        if(permissionToChange == 'r') currentPerms &= ~fs::perms::group_read;
+        if(permissionToChange == 'w') currentPerms &= ~fs::perms::group_write;
+        if(permissionToChange == 'x') currentPerms &= ~fs::perms::group_exec;
+    }
+    else if(user == 'o'){
+        if(permissionToChange == 'r') currentPerms &= ~fs::perms::others_read;
+        if(permissionToChange == 'w') currentPerms &= ~fs::perms::others_write;
+        if(permissionToChange == 'x') currentPerms &= ~fs::perms::others_exec;
+    }
+    fs::permissions(filePath, currentPerms);
 }
 
 ChmodCommand::ChmodCommand(FilesInformation& fi) : filesInformation(fi){}
