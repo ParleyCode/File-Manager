@@ -6,10 +6,7 @@
 void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
     std::string argument = arguments[0];
     fs::path filePath = currentPath / arguments[1];
-    if(argument.size() != 3){
-        std::cout << "chmod: failed to procced: unknown amount of information.\n";
-        return;
-    }
+
     if(argument[0] >= '0' && argument[0] <= '7'){
         for(const char c : argument){
             if(c >= '0' && c <= '7'){}
@@ -22,7 +19,26 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
     }
     else{
             if(argument.find_first_not_of("ugoa+-=rwx") == std::string::npos){
-                for(size_t i = 0; i < argument.size();){
+                size_t lastUsersEnter = argument.find_last_of("ugo");
+                size_t firstPermsEnter = argument.find_first_of("wrx");
+                size_t operationPosition = argument.find_first_of("-=+");
+                if(operationPosition == std::string::npos || firstPermsEnter == std::string::npos || lastUsersEnter == std::string::npos){
+                    std::cout << "chmod: failed to change permission: unkown format for " << argument << "\n";
+                    return;
+                }
+                if(operationPosition > firstPermsEnter){
+                    std::cout << "chmod: failed to change permission: wrong order of command in " << argument << "\n";
+                    return;
+                }
+                if(lastUsersEnter > operationPosition){
+                    std::cout << "chmod: failed to change permission: wrong order of command in " << argument << "\n";
+                    return;
+                }
+                if(firstPermsEnter < lastUsersEnter){
+                    std::cout << "chmod: failed to change permission: wrong order of command in " << argument << "\n";
+                    return;
+                }
+                /*for(size_t i = 0; i < argument.size();){
                     if(argument[i] == 'a' ||argument[i] == 'g' || argument[i] == 'o' || argument[i] == 'u'){
                         if(argument[i + 1] == '-' || argument[i + 1] == '+' || argument[i + 1] == '='){
                             if(argument[i+2] == 'w' || argument[i+2] == 'r' || argument[i+2] == 'x'){
@@ -34,7 +50,7 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
 
                     }
                     else{std::cout << "chmod: error to change permissions: unknown format for " << argument << "\n"; return;}
-                }
+                }*/
             }
             else{std::cout << "chmod: error to change permissions: unknown format for " << argument << "\n"; return;}
         stringParse(filePath, argument);
@@ -119,7 +135,7 @@ void ChmodCommand::enterPerms(char perms, integerPermissionGroup &group){
 }
 
 void ChmodCommand::stringParse(fs::path filePath, std::string &stringPerms){
-    size_t operationPointer = std::string("=-+").find(stringPerms);
+    size_t operationPointer = stringPerms.find_first_of("=-+");
     if(operationPointer == std::string::npos){
         std::cout << "chmod: failed to change permissions: unknown command for " << stringPerms << "\n";
         return;
@@ -127,11 +143,11 @@ void ChmodCommand::stringParse(fs::path filePath, std::string &stringPerms){
     std::string users = stringPerms.substr(0, operationPointer);
     char operation = stringPerms[operationPointer];
     std::string parameteres = stringPerms.substr(operationPointer + 1);
-    if(std::string("ugo").find(users) == std::string::npos){
+    if(users.find_first_of("ugo") == std::string::npos){
         std::cout << "chmod: failed to change permissions: unknown user group for " << users << "\n";
         return;
     }
-    if(std::string("wrx").find(parameteres) == std::string::npos){
+    if(parameteres.find_first_not_of("wrx") != std::string::npos){
         std::cout << "chmod: failed to change permission: unknown perms for " << parameteres << "\n";
         return;
     }
