@@ -31,10 +31,10 @@ public:
     void enterPerms(char perms, integerPermissionGroup& group);
     void changePermissions(fs::path filePath, integerPermissionGroup& group);
     //Commands for string parse
-    void stringParse(fs::path filePath ,std::string& stringPerms, symbolPermissionGroup& permissions);
-    void addPermission(fs::path filePath, char user, char permissionToChange);
-    void removePermission(fs::path filePath, char user, char permissionToChange);
+    void stringParse(fs::path filePath ,std::string& stringPerms);
+    void addPermission(fs::path filePath, char user, std::string permissionToChange);
+    void removePermission(fs::path filePath, char user, std::string permissionToChange);
     
-    void setPermission(fs::path filePaht, char user, std::string permissionToChange);
+    void setPermission(fs::path filePath, char user, std::string permissionToChange);
     ChmodCommand(FilesInformation& fi);
 };  

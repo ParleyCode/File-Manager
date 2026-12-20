@@ -10,7 +10,7 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
         std::cout << "chmod: failed to procced: unknown amount of information.\n";
         return;
     }
-    if(argument[0] <= '7' && argument[0] >= '0'){
+    if(argument[0] >= '0' && argument[0] <= '7'){
         for(const char c : argument){
             if(c >= '0' && c <= '7'){}
             else{
@@ -21,7 +21,7 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
         integerParse(argument, filePath);
     }
     else{
-            if(argument.find_first_not_of("ugoa+-=rwx") != std::string::npos){
+            if(argument.find_first_not_of("ugoa+-=rwx") == std::string::npos){
                 for(size_t i = 0; i < argument.size();){
                     if(argument[i] == 'a' ||argument[i] == 'g' || argument[i] == 'o' || argument[i] == 'u'){
                         if(argument[i + 1] == '-' || argument[i + 1] == '+' || argument[i + 1] == '='){
@@ -37,8 +37,7 @@ void ChmodCommand::chooseMode(std::vector<std::string> &arguments){
                 }
             }
             else{std::cout << "chmod: error to change permissions: unknown format for " << argument << "\n"; return;}
-        symbolPermissionGroup symbolPermGroup;
-        stringParse(filePath, argument, symbolPermGroup);
+        stringParse(filePath, argument);
 }}
 
 void ChmodCommand::integerParse(std::string &stringPerms, fs::path filePath){
@@ -119,81 +118,113 @@ void ChmodCommand::enterPerms(char perms, integerPermissionGroup &group){
     }
 }
 
-void ChmodCommand::stringParse(fs::path filePath, std::string &stringPerms, symbolPermissionGroup &permissions){
-    std::string setParameters = "";
-    bool isSetActive = false;
-    for(const auto& element: stringPerms){
-        if(permissions.group == '\0' && std::string("ugo").find(element) != std::string::npos){
-            permissions.group = element;
-        }
-        else if(permissions.group == '\0'){
-            std::cout << "chmod: failed to set permissions: unknown user for " << element << "\n";
-            return;
-        }
-        if(permissions.operation == '\0' && std::string("=-+").find(element) != std::string::npos){
-            permissions.operation = element;
-        }
-        else if(permissions.operation == '\0'){
-            std::cout << "chmod: failed to set permissions: unknown command for " << element << "\n";
-            return;
-        }
-
-
-        if(permissions.operation == '+' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
-            addPermission(filePath, permissions.group, element);
-            continue;;
-        }
-        else if(permissions.operation == '-' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
-            removePermission(filePath, permissions.group, element);
-            continue;
-        }
-        else if(permissions.operation == '=' && std::string("wrx").find(element) != std::string::npos && isSetActive == false){
-            isSetActive = true;
-            setParameters += element;
-        }
+void ChmodCommand::stringParse(fs::path filePath, std::string &stringPerms){
+    size_t operationPointer = std::string("=-+").find(stringPerms);
+    if(operationPointer == std::string::npos){
+        std::cout << "chmod: failed to change permissions: unknown command for " << stringPerms << "\n";
+        return;
     }
-    if(permissions.operation == '='){
-        setPermission(filePath, permissions.group, setParameters);
+    std::string users = stringPerms.substr(0, operationPointer);
+    char operation = stringPerms[operationPointer];
+    std::string parameteres = stringPerms.substr(operationPointer + 1);
+    if(std::string("ugo").find(users) == std::string::npos){
+        std::cout << "chmod: failed to change permissions: unknown user group for " << users << "\n";
+        return;
+    }
+    if(std::string("wrx").find(parameteres) == std::string::npos){
+        std::cout << "chmod: failed to change permission: unknown perms for " << parameteres << "\n";
+        return;
+    }
+    for(const auto userGroup :  users){
+            if(operation == '+'){
+                addPermission(filePath, userGroup, parameteres);
+            }
+            else if(operation == '-'){
+                removePermission(filePath, userGroup, parameteres);
+            }
+            else if(operation == '='){
+                setPermission(filePath, userGroup, parameteres);
+            }
     }
 }
 
-void ChmodCommand::addPermission(fs::path filePath, char user, char permissionToChange){
+void ChmodCommand::addPermission(fs::path filePath, char user, std::string permissionToChange){
     fs::perms currentPerms = fs::status(filePath).permissions();
-    if(user == 'u'){
-        if(permissionToChange == 'r') currentPerms |= fs::perms::owner_read;
-        if(permissionToChange == 'w') currentPerms |= fs::perms::owner_write;
-        if(permissionToChange == 'x') currentPerms |= fs::perms::owner_exec;
-    }
-    else if(user == 'g'){
-        if(permissionToChange == 'r') currentPerms |= fs::perms::group_read;
-        if(permissionToChange == 'w') currentPerms |= fs::perms::group_write;
-        if(permissionToChange == 'x') currentPerms |= fs::perms::group_exec;
-    }
-    else if(user == 'o'){
-        if(permissionToChange == 'r') currentPerms |= fs::perms::others_read;
-        if(permissionToChange == 'w') currentPerms |= fs::perms::others_write;
-        if(permissionToChange == 'x') currentPerms |= fs::perms::others_exec;
+    for(const auto permission : permissionToChange){
+        if(user == 'u'){
+            if(permission == 'r') currentPerms |= fs::perms::owner_read;
+            if(permission == 'w') currentPerms |= fs::perms::owner_write;
+            if(permission == 'x') currentPerms |= fs::perms::owner_exec;
+        }
+        else if(user == 'g'){
+            if(permission == 'r') currentPerms |= fs::perms::group_read;
+            if(permission == 'w') currentPerms |= fs::perms::group_write;
+            if(permission == 'x') currentPerms |= fs::perms::group_exec;
+        }
+        else if(user == 'o'){
+            if(permission == 'r') currentPerms |= fs::perms::others_read;
+            if(permission == 'w') currentPerms |= fs::perms::others_write;
+            if(permission == 'x') currentPerms |= fs::perms::others_exec;
+        }
     }
     fs::permissions(filePath, currentPerms);
 }
 
-void ChmodCommand::removePermission(fs::path filePath, char user, char permissionToChange){
+void ChmodCommand::removePermission(fs::path filePath, char user, std::string permissionToChange){
     fs::perms currentPerms = fs::status(filePath).permissions();
+    for(const auto permission : permissionToChange){
+        if(user == 'u'){
+            if(permission == 'r') currentPerms &= ~fs::perms::owner_read;
+            if(permission == 'w') currentPerms &= ~fs::perms::owner_write;
+            if(permission == 'x') currentPerms &= ~fs::perms::owner_exec;
+        }
+        else if(user == 'g'){
+            if(permission == 'r') currentPerms &= ~fs::perms::group_read;
+            if(permission == 'w') currentPerms &= ~fs::perms::group_write;
+            if(permission == 'x') currentPerms &= ~fs::perms::group_exec;
+        }
+        else if(user == 'o'){
+            if(permission == 'r') currentPerms &= ~fs::perms::others_read;
+            if(permission == 'w') currentPerms &= ~fs::perms::others_write;
+            if(permission == 'x') currentPerms &= ~fs::perms::others_exec;
+        }
+    }
+    fs::permissions(filePath, currentPerms);
+}
+
+void ChmodCommand::setPermission(fs::path filePath, char user, std::string permissionToChange){
+    fs::perms currentPerms = fs::status(filePath).permissions();
+    fs::perms permissionsToAdd = fs::perms::none;
+    fs::perms userMask = fs::perms::none;
+
+    if (user == 'u')userMask = fs::perms::owner_all;
+    else if (user == 'g')userMask = fs::perms::group_all;
+    else if (user == 'o')userMask = fs::perms::others_all;
+
+    bool read = false;
+    bool write = false;
+    bool execute = false;
+    for(const auto element : permissionToChange){
+        if(element == 'w')write = true;
+        else if(element == 'r')read = true;
+        else if(element == 'x')execute = true;
+    }
     if(user == 'u'){
-        if(permissionToChange == 'r') currentPerms &= ~fs::perms::owner_read;
-        if(permissionToChange == 'w') currentPerms &= ~fs::perms::owner_write;
-        if(permissionToChange == 'x') currentPerms &= ~fs::perms::owner_exec;
+        if(read) permissionsToAdd |= fs::perms::owner_read;
+        if(write) permissionsToAdd |= fs::perms::owner_write;
+        if(execute) permissionsToAdd |= fs::perms::owner_exec;
     }
     else if(user == 'g'){
-        if(permissionToChange == 'r') currentPerms &= ~fs::perms::group_read;
-        if(permissionToChange == 'w') currentPerms &= ~fs::perms::group_write;
-        if(permissionToChange == 'x') currentPerms &= ~fs::perms::group_exec;
+        if(read) permissionsToAdd |= fs::perms::group_read;
+        if(write) permissionsToAdd |= fs::perms::group_write;
+        if(execute) permissionsToAdd |= fs::perms::group_exec;
     }
     else if(user == 'o'){
-        if(permissionToChange == 'r') currentPerms &= ~fs::perms::others_read;
-        if(permissionToChange == 'w') currentPerms &= ~fs::perms::others_write;
-        if(permissionToChange == 'x') currentPerms &= ~fs::perms::others_exec;
+        if(read) permissionsToAdd |= fs::perms::others_read;
+        if(write) permissionsToAdd |= fs::perms::others_write;
+        if(execute) permissionsToAdd |= fs::perms::others_exec;
     }
+    currentPerms = (currentPerms & ~userMask) | permissionsToAdd;
     fs::permissions(filePath, currentPerms);
 }
 
